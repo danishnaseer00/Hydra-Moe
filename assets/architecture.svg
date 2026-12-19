@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="488" viewBox="0 0 1200 488" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">Hydra architecture at a glance</title>
+<desc id="chart-desc">Diagram of the decoder-only transformer and expanded MoE feed-forward layer: hidden state enters a top-2 router choosing two of eight routed experts plus a shared expert.</desc>
+<rect x="1" y="1" width="1198" height="486" rx="20" fill="#FAF8F2" stroke="#E4DED2" stroke-width="1.2"/>
+<text x="48" y="58" font-size="35" fill="#1F1E1B" font-weight="700" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" letter-spacing="-0.7">Architecture at a glance</text>
+<text x="1152" y="58" font-size="16.5" fill="#6F6A61" font-weight="500" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">322M total · ~152M active per token</text>
+<text x="48" y="84" font-size="14.5" fill="#6F6A61" font-weight="400" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">A decoder-only transformer with sparse Mixture-of-Experts feed-forward layers.</text>
+<rect x="48" y="114" width="195" height="108" rx="14" fill="#F4F1E8" stroke="#E4DED2" stroke-width="1.1"/>
+<text x="65" y="139" font-size="10.8" fill="#8D887F" font-weight="700" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" letter-spacing="1.1">INPUT</text>
+<text x="65" y="169" font-size="21" fill="#1F1E1B" font-weight="700" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" letter-spacing="-0.3">Tokens</text>
+<text x="65" y="193" font-size="12.1" fill="#6F6A61" font-weight="450" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">seq length ≤ 1024</text>
+<text x="65" y="212" font-size="12.1" fill="#6F6A61" font-weight="450" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">GPT-2 BPE · 50,304 vocab</text>
+<line x1="248" y1="168.0" x2="270" y2="168.0" stroke="#B9B2A4" stroke-width="1.8" marker-end="url(#arch-arrow)"/>
+<rect x="275" y="114" width="195" height="108" rx="14" fill="#F4F1E8" stroke="#E4DED2" stroke-width="1.1"/>
+<text x="292" y="139" font-size="10.8" fill="#8D887F" font-weight="700" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" letter-spacing="1.1">EMBED</text>
+<text x="292" y="169" font-size="21" fill="#1F1E1B" font-weight="700" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" letter-spacing="-0.3">Embedding</text>
+<text x="292" y="193" font-size="12.1" fill="#6F6A61" font-weight="450" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">d_model = 768</text>
+<text x="292" y="212" font-size="12.1" fill="#6F6A61" font-weight="450" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">RoPE positions</text>
+<line x1="475" y1="168.0" x2="497" y2="168.0" stroke="#B9B2A4" stroke-width="1.8" marker-end="url(#arch-arrow)"/>
+<rect x="502" y="114" width="195" height="108" rx="14" fill="#FBEDE6" stroke="#D97757" stroke-width="1.5"/>
+<text x="519" y="139" font-size="10.8" fill="#B4502C" font-weight="700" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" letter-spacing="1.1">BACKBONE</text>
+<text x="519" y="169" font-size="21" fill="#1F1E1B" font-weight="700" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" letter-spacing="-0.3">12 × MoE layers</text>
+<text x="519" y="193" font-size="12.1" fill="#6F6A61" font-weight="450" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">12 heads · RMSNorm</text>
+<text x="519" y="212" font-size="12.1" fill="#6F6A61" font-weight="450" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">SwiGLU · d_ff = 1024</text>
+<line x1="702" y1="168.0" x2="724" y2="168.0" stroke="#B9B2A4" stroke-width="1.8" marker-end="url(#arch-arrow)"/>
+<rect x="729" y="114" width="195" height="108" rx="14" fill="#F4F1E8" stroke="#E4DED2" stroke-width="1.1"/>
+<text x="746" y="139" font-size="10.8" fill="#8D887F" font-weight="700" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" letter-spacing="1.1">LM HEAD</text>
+<text x="746" y="169" font-size="21" fill="#1F1E1B" font-weight="700" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" letter-spacing="-0.3">Tied projection</text>
+<text x="746" y="193" font-size="12.1" fill="#6F6A61" font-weight="450" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">vocab 50,304</text>
+<text x="746" y="212" font-size="12.1" fill="#6F6A61" font-weight="450" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">real vocab 50,262</text>
+<line x1="929" y1="168.0" x2="951" y2="168.0" stroke="#B9B2A4" stroke-width="1.8" marker-end="url(#arch-arrow)"/>
+<rect x="956" y="114" width="195" height="108" rx="14" fill="#F4F1E8" stroke="#E4DED2" stroke-width="1.1"/>
+<text x="973" y="139" font-size="10.8" fill="#8D887F" font-weight="700" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" letter-spacing="1.1">OUTPUT</text>
+<text x="973" y="169" font-size="21" fill="#1F1E1B" font-weight="700" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" letter-spacing="-0.3">Next token</text>
+<text x="973" y="193" font-size="12.1" fill="#6F6A61" font-weight="450" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">KV-cache generation</text>
+<text x="973" y="212" font-size="12.1" fill="#6F6A61" font-weight="450" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">exact routing, no drop</text>
+<defs><marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B9B2A4"/></marker><marker id="route-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#D97757"/></marker></defs>
+<rect x="48" y="248" width="1104" height="182" rx="18" fill="#F7F4EC" stroke="#E4DED2" stroke-width="1.1"/>
+<text x="68" y="276" font-size="10.8" fill="#B4502C" font-weight="700" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" letter-spacing="1.15">INSIDE EACH DECODER LAYER · TOP-2 OF 8 ROUTED EXPERTS + 1 SHARED</text>
+<rect x="68" y="304" width="128" height="66" rx="12" fill="#F4F1E8" stroke="#E4DED2" stroke-width="1.0"/>
+<text x="132" y="332" font-size="13.8" fill="#1F1E1B" font-weight="700" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Hidden state</text>
+<text x="132" y="351" font-size="11.6" fill="#6F6A61" font-weight="400" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">x · 768 dims</text>
+<line x1="198" y1="337.0" x2="224" y2="337.0" stroke="#B9B2A4" stroke-width="1.8" marker-end="url(#arch-arrow)"/>
+<rect x="230" y="304" width="172" height="66" rx="12" fill="#F4F1E8" stroke="#E4DED2" stroke-width="1.0"/>
+<text x="316.0" y="332" font-size="13.8" fill="#1F1E1B" font-weight="700" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Top-2 router</text>
+<text x="316.0" y="351" font-size="11.6" fill="#6F6A61" font-weight="400" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">softmax · aux 0.01</text>
+<path d="M 405 337.0 C 483.0 319.0, 537.2 265, 574.5 299" fill="none" stroke="#D97757" stroke-width="1.8" stroke-linecap="round" marker-end="url(#route-arrow)"/>
+<path d="M 405 337.0 C 633.9 319.0, 793.0 265, 902.5 299" fill="none" stroke="#D97757" stroke-width="1.8" stroke-linecap="round" marker-end="url(#route-arrow)"/>
+<rect x="456" y="306" width="73" height="44" rx="11" fill="#EFEBE1" stroke="#DDD6C8" stroke-width="1.0"/>
+<text x="492.5" y="333" font-size="14.5" fill="#8D887F" font-weight="600" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">E1</text>
+<rect x="538" y="306" width="73" height="44" rx="11" fill="#D97757" stroke="#D97757" stroke-width="1.0"/>
+<text x="574.5" y="333" font-size="14.5" fill="#1F1E1B" font-weight="700" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">E2</text>
+<rect x="620" y="306" width="73" height="44" rx="11" fill="#EFEBE1" stroke="#DDD6C8" stroke-width="1.0"/>
+<text x="656.5" y="333" font-size="14.5" fill="#8D887F" font-weight="600" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">E3</text>
+<rect x="702" y="306" width="73" height="44" rx="11" fill="#EFEBE1" stroke="#DDD6C8" stroke-width="1.0"/>
+<text x="738.5" y="333" font-size="14.5" fill="#8D887F" font-weight="600" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">E4</text>
+<rect x="784" y="306" width="73" height="44" rx="11" fill="#EFEBE1" stroke="#DDD6C8" stroke-width="1.0"/>
+<text x="820.5" y="333" font-size="14.5" fill="#8D887F" font-weight="600" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">E5</text>
+<rect x="866" y="306" width="73" height="44" rx="11" fill="#D97757" stroke="#D97757" stroke-width="1.0"/>
+<text x="902.5" y="333" font-size="14.5" fill="#1F1E1B" font-weight="700" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">E6</text>
+<rect x="948" y="306" width="73" height="44" rx="11" fill="#EFEBE1" stroke="#DDD6C8" stroke-width="1.0"/>
+<text x="984.5" y="333" font-size="14.5" fill="#8D887F" font-weight="600" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">E7</text>
+<rect x="1030" y="306" width="73" height="44" rx="11" fill="#EFEBE1" stroke="#DDD6C8" stroke-width="1.0"/>
+<text x="1066.5" y="333" font-size="14.5" fill="#8D887F" font-weight="600" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">E8</text>
+<circle cx="405" cy="337.0" r="3.0" fill="#D97757"/>
+<rect x="456" y="368" width="647" height="44" rx="11" fill="#E7EFE5" stroke="#C9D8C4" stroke-width="1.0"/>
+<text x="474" y="395" font-size="13.8" fill="#1F1E1B" font-weight="700" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Shared expert</text>
+<text x="1085" y="395" font-size="12.1" fill="#146B56" font-weight="500" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">always routed · SwiGLU d_ff 1024</text>
+<text x="600" y="456" font-size="13.5" fill="#6F6A61" font-weight="400" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-style="italic">output = x + Σ top-2 weights · expert(x) + shared(x)</text>
+</svg>
