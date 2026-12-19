@@ -3,7 +3,7 @@
 **Final checkpoint:** `/data/ckpt/hydra-rl3.pt` (on Modal volume `hydra`)
 **Base:** from-scratch 322M-total / 152M-active MoE language model, trained end-to-end on Modal.
 
-## Architecture (from `hydra/core/model.py::Config`)
+## Architecture (from `core/model.py::Config`)
 - 322M total parameters, ~152M active per token
 - 12 layers, d=768, 12 heads, vocab 50,304 (real vocab 50,262)
 - 8 routed experts + 1 shared expert, top-2 routing; d_ff=1024; load-balance cap 1.25, aux coef 0.01

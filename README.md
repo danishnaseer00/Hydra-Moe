@@ -73,7 +73,7 @@ All RL stages optimize verifiable rewards with a KL anchor to the frozen SFT ref
 
 ## Results
 
-All numbers below come from prompts excluded from RL training (and SFT identity templates where applicable), evaluated by `hydra/eval/heldout.py` with seed 2026. **Greedy** = temperature 0; **sampled** = G = 8 at temperature 1.0. Raw JSON logs live in [`results/`](results).
+All numbers below come from prompts excluded from RL training (and SFT identity templates where applicable), evaluated by `eval/heldout.py` with seed 2026. **Greedy** = temperature 0; **sampled** = G = 8 at temperature 1.0. Raw JSON logs live in [`results/`](results).
 
 <p align="center">
   <img src="assets/heldout_progress.svg" alt="Line chart of sampled held-out pass rates from SFT through RL3 on arithmetic, strict refusals, capability honesty, and new code tasks" width="100%">
@@ -167,6 +167,22 @@ MOE/
 ├── app.py                      # Modal app + entrypoints (modal run app.py::<fn>)
 ├── README.md
 ├── MODEL_CARD.md               # architecture, full progression table, caveats
+├── core/
+│   ├── model.py                # Config, Hydra MoE transformer, KV-cache generation
+│   └── data.py                 # tokenizer/specials, chat formatting, pretrain/SFT prep
+├── tasks/
+│   ├── basics.py               # arithmetic, string, refusal, helpfulness, capability verifiers
+│   └── code.py                 # unit-tested Python tasks + sandboxed verifier
+├── train/
+│   ├── pretrain.py             # pretraining loop
+│   └── sft.py                  # masked supervised fine-tuning
+├── rl/
+│   ├── rollout.py              # rollout helpers + diagnostic probes
+│   └── grpo.py                 # GRPO trainer + eval logging
+├── eval/
+│   ├── heldout.py              # clean held-out suite + report
+│   ├── eval_sft.py             # qualitative identity/helpfulness/math/code eval
+│   └── diag.py                 # diagnostics
 ├── assets/
 │   ├── banner.svg              # README hero
 │   ├── architecture.svg        # model + MoE routing diagram
@@ -181,25 +197,8 @@ MOE/
 │   ├── hydra-rl3.json          # clean held-out eval (RL3, final)
 │   ├── eval_sft_hydra-rl3.txt  # fresh qualitative eval output
 │   └── rollouts.md             # curated rollout showcase (good + bad)
-├── scripts/
-│   └── make_charts.py          # generates all SVG assets from results/
-└── hydra/
-    ├── core/
-    │   ├── model.py            # Config, Hydra MoE transformer, KV-cache generation
-    │   └── data.py             # tokenizer/specials, chat formatting, pretrain/SFT prep
-    ├── tasks/
-    │   ├── basics.py           # arithmetic, string, refusal, helpfulness, capability verifiers
-    │   └── code.py             # unit-tested Python tasks + sandboxed verifier
-    ├── train/
-    │   ├── pretrain.py         # pretraining loop
-    │   └── sft.py              # masked supervised fine-tuning
-    ├── rl/
-    │   ├── rollout.py          # rollout helpers + diagnostic probes
-    │   └── grpo.py             # GRPO trainer + eval logging
-    └── eval/
-        ├── heldout.py          # clean held-out suite + report
-        ├── eval_sft.py         # qualitative identity/helpfulness/math/code eval
-        └── diag.py             # diagnostics
+└── scripts/
+    └── make_charts.py          # generates all SVG assets from results/
 ```
 
 ## Limitations
