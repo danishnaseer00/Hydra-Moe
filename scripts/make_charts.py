@@ -1,25 +1,21 @@
-"""Generate README SVG assets from results/hydra-*.json (stdlib only).
+"""Generate README SVG charts from results/hydra-*.json (stdlib only).
 
 Usage: python scripts/make_charts.py
-Outputs: assets/banner.svg, assets/architecture.svg, assets/heldout_progress.svg,
-         assets/rl3_scorecard.svg, assets/pipeline.svg, assets/tags/*.svg
+Outputs: assets/architecture.svg, assets/heldout_progress.svg,
+         assets/pipeline.svg, assets/rl3_scorecard.svg
 """
 import json
-import math
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 ASSETS = ROOT / "assets"
-TAGS = ASSETS / "tags"
 
 # Anthropic-inspired warm editorial palette
-PAGE = "#F0EEE6"
 BG = "#FAF8F2"
 PANEL = "#F4F1E8"
 INK = "#1F1E1B"
-BODY = "#3D3A34"
 MUTED = "#6F6A61"
 FAINT = "#8D887F"
 BORDER = "#E4DED2"
@@ -87,10 +83,10 @@ def rect(x, y, w, h, rx, fill, stroke="none", sw=1, extra=""):
     )
 
 
-def svg_doc(w, h, title, desc, body, bg=BG, border=True, rx=20):
+def svg_doc(w, h, title, desc, body):
     frame = (
-        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{rx}" fill="{bg}" '
-        f'stroke="{BORDER if border else "none"}" stroke-width="1.2"/>\n'
+        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="20" fill="{BG}" '
+        f'stroke="{BORDER}" stroke-width="1.2"/>\n'
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
@@ -393,91 +389,17 @@ def chart_architecture():
     )
 
 
-# ---------------------------------------------------------------- banner + tags
-
-def hydra_icon(cx, cy, scale=1.0):
-    out = []
-    r = 23 * scale
-    for i in range(8):
-        a = -math.pi / 2 + i * math.pi / 4
-        nx, ny = cx + r * math.cos(a), cy + r * math.sin(a)
-        sel = i in (1, 4)
-        if sel:
-            out.append(line(cx, cy, nx, ny, CLAY, 1.7 * scale, 'opacity="0.9"'))
-    for i in range(8):
-        a = -math.pi / 2 + i * math.pi / 4
-        nx, ny = cx + r * math.cos(a), cy + r * math.sin(a)
-        sel = i in (1, 4)
-        out.append(circle(nx, ny, (4.4 if sel else 3.1) * scale, CLAY if sel else "#CFC7B8"))
-    out.append(circle(cx, cy, 4.0 * scale, INK))
-    return out
-
-
-def make_banner():
-    w, h = 1200, 372
-    body = []
-    body += hydra_icon(600, 62, 0.95)
-    body.append(text(600, 128, "OPEN RESEARCH  ·  BUILT FROM SCRATCH ON MODAL", size=12.5, fill=CLAY_INK, weight=700, anchor="middle", ls="2.0"))
-    body.append(text(600, 236, "Hydra", size=106, fill=INK, weight=700, anchor="middle", ls="-2.8", family=SERIF))
-    body.append(text(600, 284, "A 322M-parameter Mixture-of-Experts language model.", size=21, fill=BODY, weight=400, anchor="middle"))
-    body.append(text(600, 314, "Pretrained, fine-tuned, and RL-trained from zero on Modal.", size=21, fill=BODY, weight=400, anchor="middle"))
-    return svg_doc(
-        w, h,
-        "Hydra — a 322M-parameter Mixture-of-Experts language model built from scratch",
-        "Hydra hero banner: open research project, pretrained, fine-tuned and RL-trained from zero on Modal.",
-        body, bg=PAGE, rx=24,
-    )
-
-
-def make_tag(label, dot_color):
-    height = 30
-    font_size = 13.2
-    text_w = sum(7.35 if ch != " " else 4.2 for ch in label) + 1.0
-    width = int(13 + 7 + 8 + text_w + 15)
-    x_dot = 16
-    x_text = 27
-    body = [
-        rect(0.6, 0.6, width - 1.2, height - 1.2, 15, PAGE, "#D8D1C3", 1.1),
-        circle(x_dot, height / 2, 3.5, dot_color),
-        text(x_text, height / 2 + 4.7, label, size=font_size, fill="#2B2925", weight=600, ls="0.05"),
-    ]
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{esc(label)}">\n'
-        f'<title>{esc(label)}</title>\n'
-        + "\n".join(body)
-        + "\n</svg>\n"
-    )
-
-
-TAG_SPECS = [
-    ("python", "Python 3.12", CLAY),
-    ("torch", "PyTorch 2.9.1", "#4F86B0"),
-    ("modal", "Modal · H100 / L4", GREEN),
-    ("moe", "MoE · 8 + 1 experts", AMBER),
-    ("params", "322M total · 152M active", INK),
-    ("grpo", "GRPO · 200 RL steps", "#7A6A9A"),
-    ("evals", "Held-out evaluated", "#B45B63"),
-    ("status", "Research artifact", "#8A7A5C"),
-]
-
-
 def main():
     ASSETS.mkdir(exist_ok=True)
-    TAGS.mkdir(exist_ok=True)
     outputs = {
         "heldout_progress.svg": chart_progress(),
         "rl3_scorecard.svg": chart_scorecard(),
         "pipeline.svg": chart_pipeline(),
         "architecture.svg": chart_architecture(),
-        "banner.svg": make_banner(),
     }
     for name, content in outputs.items():
         p = ASSETS / name
         p.write_text(content, encoding="utf-8")
-        print(f"wrote {p.relative_to(ROOT)} ({p.stat().st_size:,} bytes)")
-    for slug, label, dot in TAG_SPECS:
-        p = TAGS / f"{slug}.svg"
-        p.write_text(make_tag(label, dot), encoding="utf-8")
         print(f"wrote {p.relative_to(ROOT)} ({p.stat().st_size:,} bytes)")
 
 

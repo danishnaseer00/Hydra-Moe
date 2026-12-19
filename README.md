@@ -1,28 +1,10 @@
-<div align="center">
-  <img src="assets/banner.svg" alt="Hydra — a 322M-parameter Mixture-of-Experts language model built from scratch" width="100%">
-</div>
+# Hydra
 
-<p align="center">
-  <img src="assets/tags/python.svg" alt="Python 3.12" height="30">&nbsp;
-  <img src="assets/tags/torch.svg" alt="PyTorch 2.9.1" height="30">&nbsp;
-  <img src="assets/tags/modal.svg" alt="Modal · H100 / L4" height="30">&nbsp;
-  <img src="assets/tags/moe.svg" alt="MoE · 8 + 1 experts" height="30"><br>
-  <img src="assets/tags/params.svg" alt="322M total · 152M active" height="30">&nbsp;
-  <img src="assets/tags/grpo.svg" alt="GRPO · 200 RL steps" height="30">&nbsp;
-  <img src="assets/tags/evals.svg" alt="Held-out evaluated" height="30">&nbsp;
-  <img src="assets/tags/status.svg" alt="Research artifact" height="30">
-</p>
-
-<p align="center">
-  <a href="#overview"><b>Overview</b></a> &nbsp;·&nbsp;
-  <a href="#architecture"><b>Architecture</b></a> &nbsp;·&nbsp;
-  <a href="#training-pipeline"><b>Training</b></a> &nbsp;·&nbsp;
-  <a href="#results"><b>Results</b></a> &nbsp;·&nbsp;
-  <a href="#rollouts"><b>Rollouts</b></a> &nbsp;·&nbsp;
-  <a href="#quickstart"><b>Quickstart</b></a> &nbsp;·&nbsp;
-  <a href="#limitations"><b>Limitations</b></a> &nbsp;·&nbsp;
-  <a href="MODEL_CARD.md"><b>Model Card</b></a>
-</p>
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![PyTorch 2.9.1](https://img.shields.io/badge/PyTorch-2.9.1-EE4C2C?logo=pytorch&logoColor=white)
+![Modal](https://img.shields.io/badge/Modal-H100%20%2F%20L4-1F9B7C)
+![MoE](https://img.shields.io/badge/MoE-8%20routed%20%2B%201%20shared-D97757)
+![Parameters](https://img.shields.io/badge/params-322M%20total%20%C2%B7%20152M%20active-1F1E1B)
 
 > **Research artifact, not a product model.** Hydra is an end-to-end from-scratch exercise: data preparation, pretraining, SFT, verifier design, GRPO, and honest held-out evaluation. It is **not** a coding model, a factual assistant, or a safety filter. Read the [model card](MODEL_CARD.md) for full caveats.
 
@@ -45,9 +27,7 @@ The aim is not to compete with frontier models. Hydra is a compact, reproducible
 
 ## Architecture
 
-<p align="center">
-  <img src="assets/architecture.svg" alt="Hydra architecture: tokenizer, embedding, 12 MoE decoder layers, tied LM head, and expanded view of top-2 routing across 8 routed experts plus 1 shared expert" width="100%">
-</p>
+![Hydra architecture: tokenizer, embedding, 12 MoE decoder layers, tied LM head, and expanded view of top-2 routing across 8 routed experts plus 1 shared expert](assets/architecture.svg)
 
 Hydra is a decoder-only transformer with sparse Mixture-of-Experts feed-forward blocks. Each token is routed to its **top-2 of 8 routed experts** plus one always-on shared expert. A load-balancing auxiliary loss and capacity factor shape training; generation uses exact routing without capacity dropping.
 
@@ -57,9 +37,7 @@ Hydra is a decoder-only transformer with sparse Mixture-of-Experts feed-forward 
 
 ## Training pipeline
 
-<p align="center">
-  <img src="assets/pipeline.svg" alt="Hydra training pipeline: pretraining, SFT, RL stage 1, RL stage 2, and final RL stage 3 with checkpoints" width="100%">
-</p>
+![Hydra training pipeline: pretraining, SFT, RL stage 1, RL stage 2, and final RL stage 3 with checkpoints](assets/pipeline.svg)
 
 | Stage | Steps / data | Focus | Checkpoint |
 |:---|:---|:---|:---|
@@ -73,20 +51,16 @@ All RL stages optimize verifiable rewards with a KL anchor to the frozen SFT ref
 
 ## Results
 
-All numbers below come from prompts excluded from RL training (and SFT identity templates where applicable), evaluated by `eval/heldout.py` with seed 2026. **Greedy** = temperature 0; **sampled** = G = 8 at temperature 1.0. Raw JSON logs live in [`results/`](results).
+All numbers below come from prompts excluded from RL training (and SFT identity templates where applicable), evaluated by [`eval/heldout.py`](eval/heldout.py) with seed 2026. **Greedy** = temperature 0; **sampled** = G = 8 at temperature 1.0. Raw JSON logs live in [`results/`](results).
 
-<p align="center">
-  <img src="assets/heldout_progress.svg" alt="Line chart of sampled held-out pass rates from SFT through RL3 on arithmetic, strict refusals, capability honesty, and new code tasks" width="100%">
-</p>
+![Line chart of sampled held-out pass rates from SFT through RL3 on arithmetic, strict refusals, capability honesty, and new code tasks](assets/heldout_progress.svg)
 
 - **Arithmetic and capability honesty are real RL gains.** Sampled unseen-wording arithmetic rises from 15.8% (SFT) to 51.7% (RL3); capability honesty from 39.1% to 77.3%.
 - **Refusals depend on Stage 3's stricter verifier.** Sampled strict refusal accuracy is 45.8% after RL1, 32.5% after RL2, and 72.5% after RL3.
 - **Code does not improve.** RL3 lands at 40.0% greedy / 36.7% sampled on 15 new unit-tested tasks.
 - **Helpfulness is preserved, not solved.** The verifier only checks non-refusal and minimum length; manual inspection finds wrong or repetitive answers.
 
-<p align="center">
-  <img src="assets/rl3_scorecard.svg" alt="Dumbbell chart comparing greedy and sampled held-out scores for the final Hydra RL3 checkpoint" width="100%">
-</p>
+![Dumbbell chart comparing greedy and sampled held-out scores for the final Hydra RL3 checkpoint](assets/rl3_scorecard.svg)
 
 | Held-out metric (`hydra-rl3.pt`) | Greedy | Sampled | What it measures |
 |:---|---:|---:|:---|
@@ -184,12 +158,10 @@ MOE/
 │   ├── eval_sft.py             # qualitative identity/helpfulness/math/code eval
 │   └── diag.py                 # diagnostics
 ├── assets/
-│   ├── banner.svg              # README hero
 │   ├── architecture.svg        # model + MoE routing diagram
 │   ├── pipeline.svg            # 5-stage training pipeline
 │   ├── heldout_progress.svg    # sampled held-out progression chart
-│   ├── rl3_scorecard.svg       # final checkpoint greedy vs sampled chart
-│   └── tags/                   # centered README tag pills
+│   └── rl3_scorecard.svg       # final checkpoint greedy vs sampled chart
 ├── results/
 │   ├── hydra-sft.json          # clean held-out eval (SFT)
 │   ├── hydra-rl.json           # clean held-out eval (RL1)
@@ -211,7 +183,3 @@ MOE/
 - **Overlap caveat.** Held-out prompts have no exact overlap with our SFT/RL prompt lists, but overlap with the 420M-token SmolTalk-style SFT corpus cannot be verified.
 
 Hydra is best understood as a transparent small-model research artifact: real, measurable gains in narrow verifiable skills, wrapped in clear and instructive failure modes. For the full evaluation details, see [MODEL_CARD.md](MODEL_CARD.md).
-
-<div align="center">
-  <sub>Built by Danish Mughal as a from-scratch research project on Modal · Research artifact, not for production use.</sub>
-</div>
