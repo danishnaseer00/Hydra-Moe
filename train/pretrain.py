@@ -5,8 +5,8 @@ from dataclasses import asdict
 import numpy as np
 import torch
 import torch.nn.functional as F
-from hydra.core.model import Hydra
-from hydra.core.data import enc, EOT
+from core.model import Hydra
+from core.data import enc, EOT
 
 
 def get_batch(path, B, T):

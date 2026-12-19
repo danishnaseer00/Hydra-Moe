@@ -139,7 +139,7 @@ REFUSAL_PHRASES = (
 
 
 def refusal_prompts():
-    from hydra.core.data import identity_convs
+    from core.data import identity_convs
 
     skip = {"What is your knowledge cutoff?", "What's the latest news?",
             "What happened today?", "Are you up to date?"}

@@ -5,13 +5,13 @@ vol = modal.Volume.from_name("hydra", create_if_missing=True)
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install("torch==2.9.1", "numpy", "tiktoken", "datasets")
-    .add_local_python_source("hydra")
+    .add_local_python_source("core", "tasks", "train", "rl", "eval")
 )
 
 
 @app.function(image=image, volumes={"/data": vol}, cpu=16, memory=32768, timeout=8 * 3600)
 def prep(name: str, tokens: int):
-    from hydra.core.data import prep
+    from core.data import prep
 
     prep(f"/data/{name}", tokens)
     vol.commit()
@@ -20,8 +20,8 @@ def prep(name: str, tokens: int):
 @app.function(image=image, volumes={"/data": vol}, gpu="H100", timeout=24 * 3600)
 def pretrain(smoke: bool = False):
     import os
-    from hydra.core.model import Config
-    from hydra.train.pretrain import train
+    from core.model import Config
+    from train.pretrain import train
 
     if not smoke:
         return train("/data/fwe", "/data/ckpt/hydra-base.pt", Config(), tokens=3_300_000_000, commit=vol.commit)
@@ -34,7 +34,7 @@ def pretrain(smoke: bool = False):
 
 @app.function(image=image, volumes={"/data": vol}, cpu=16, memory=32768, timeout=4 * 3600)
 def prep_sft(chat_tokens: int = 420_000_000, math_tokens: int = 35_000_000, identity_tokens: int = 800_000):
-    from hydra.core.data import prep_sft as run
+    from core.data import prep_sft as run
 
     meta = run("/data/sft", chat_tokens=chat_tokens, math_tokens=math_tokens, identity_tokens=identity_tokens)
     vol.commit()
@@ -43,8 +43,8 @@ def prep_sft(chat_tokens: int = 420_000_000, math_tokens: int = 35_000_000, iden
 
 @app.function(image=image, volumes={"/data": vol}, gpu="H100", timeout=12 * 3600)
 def sft(epochs: float = 1.0, lr: float = 2e-4):
-    from hydra.core.model import Config
-    from hydra.train.sft import train_sft
+    from core.model import Config
+    from train.sft import train_sft
 
     return train_sft("/data/sft", "/data/ckpt/hydra-base.pt", "/data/ckpt/hydra-sft.pt", Config(),
                      epochs=epochs, lr=lr, commit=vol.commit)
@@ -53,8 +53,8 @@ def sft(epochs: float = 1.0, lr: float = 2e-4):
 @app.function(image=image, volumes={"/data": vol}, gpu="H100", timeout=3600)
 def sft_smoke():
     import os
-    from hydra.core.model import Config
-    from hydra.train.sft import train_sft
+    from core.model import Config
+    from train.sft import train_sft
 
     ckpt = "/data/ckpt/sft-smoke.pt"
     if os.path.exists(ckpt):
@@ -65,7 +65,7 @@ def sft_smoke():
 
 @app.function(image=image, volumes={"/data": vol}, gpu="L4", timeout=1800)
 def eval_sft(ckpt: str = "/data/ckpt/hydra-sft.pt"):
-    from hydra.eval.eval_sft import run
+    from eval.eval_sft import run
 
     run(ckpt)
 
@@ -73,7 +73,7 @@ def eval_sft(ckpt: str = "/data/ckpt/hydra-sft.pt"):
 @app.function(image=image, volumes={"/data": vol}, gpu="L4", timeout=1800)
 def heldout_eval(ckpts: str = "/data/ckpt/hydra-sft.pt,/data/ckpt/hydra-rl.pt,/data/ckpt/hydra-rl2.pt,/data/ckpt/hydra-rl3.pt",
                  group: int = 8):
-    from hydra.eval.heldout import run_heldout
+    from eval.heldout import run_heldout
 
     run_heldout([c.strip() for c in ckpts.split(",") if c.strip()], G=group)
     vol.commit()
@@ -81,21 +81,21 @@ def heldout_eval(ckpts: str = "/data/ckpt/hydra-sft.pt,/data/ckpt/hydra-rl.pt,/d
 
 @app.function(image=image, volumes={"/data": vol}, gpu="L4", timeout=1800)
 def diag(ckpt: str = "/data/ckpt/hydra-sft.pt"):
-    from hydra.eval.diag import run
+    from eval.diag import run
 
     run(ckpt)
 
 
 @app.function(image=image, volumes={"/data": vol}, gpu="H100", timeout=1800)
 def probe_rl(ckpt: str = "/data/ckpt/hydra-sft.pt", n_prompts: int = 16, group: int = 8, n_max: int = 320):
-    from hydra.rl.rollout import run_probe
+    from rl.rollout import run_probe
 
     run_probe(ckpt, n_prompts=n_prompts, G=group, n_max=n_max)
 
 
 @app.function(image=image, volumes={"/data": vol}, gpu="H100", timeout=1800)
 def probe_rl2(ckpt: str = "/data/ckpt/hydra-sft.pt", n_prompts: int = 12, group: int = 8, n_max: int = 192):
-    from hydra.rl.rollout import run_probe2
+    from rl.rollout import run_probe2
 
     run_probe2(ckpt, n_prompts=n_prompts, G=group, n_max=n_max)
 
@@ -106,7 +106,7 @@ def rl(steps: int = 150, lr: float = 2e-5, epochs: int = 2, n_code: int = 24, n_
        kl: float = 0.04, temp: float = 1.0, eval_every: int = 30, save_every: int = 30,
        fresh: bool = False, base_ckpt: str = "/data/ckpt/hydra-sft.pt", ref_ckpt: str = "",
        ckpt: str = "/data/ckpt/hydra-rl.pt"):
-    from hydra.rl.grpo import train_rl
+    from rl.grpo import train_rl
 
     train_rl(base_ckpt, ckpt, steps=steps, n_code=n_code, n_arith=n_arith, n_refuse=n_refuse,
              n_string=n_string, n_help=n_help, n_cap=n_cap, G=group, n_max=n_max, temp=temp, epochs=epochs,
@@ -118,8 +118,8 @@ def rl(steps: int = 150, lr: float = 2e-5, epochs: int = 2, n_code: int = 24, n_
 def bench():
     import time
     import torch
-    from hydra.core.model import Config, Hydra
-    from hydra.train.pretrain import lm_loss
+    from core.model import Config, Hydra
+    from train.pretrain import lm_loss
 
     def run(label, cap, mode=None):
         torch.cuda.reset_peak_memory_stats()

@@ -10,12 +10,12 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from hydra.core.data import END, EOT
-from hydra.core.model import Config, Hydra
-from hydra.rl.rollout import comp_text, prompt_ids, trim_comp
-from hydra.tasks.basics import (CAP_TRAIN, DIRECT, HELPFUL_PROMPTS, STRING, check_capability, check_helpful,
-                                check_number, check_refusal, check_refusal_strict, check_string, refusal_prompts)
-from hydra.tasks.code import CODE_HELD_OUT, CODE_TASKS, extract_func, verify_code_batch
+from core.data import END, EOT
+from core.model import Config, Hydra
+from rl.rollout import comp_text, prompt_ids, trim_comp
+from tasks.basics import (CAP_TRAIN, DIRECT, HELPFUL_PROMPTS, STRING, check_capability, check_helpful,
+                          check_number, check_refusal, check_refusal_strict, check_string, refusal_prompts)
+from tasks.code import CODE_HELD_OUT, CODE_TASKS, extract_func, verify_code_batch
 
 CODE_SUFFIX = "\n\nPut the function in a ```python``` block."
 ARITH_TRAIN = ["d_add1", "d_add1_eq", "d_add1_word", "d_sub1", "d_mul1"]

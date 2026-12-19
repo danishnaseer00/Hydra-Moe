@@ -1,7 +1,7 @@
 import torch
 
-from hydra.core.data import ASSIST, DEFAULT_SYSTEM, END, chat_prompt, enc, encode_convs
-from hydra.core.model import Config, Hydra
+from core.data import ASSIST, DEFAULT_SYSTEM, END, chat_prompt, enc, encode_convs
+from core.model import Config, Hydra
 
 PROMPTS = [
     ("Who are you?", DEFAULT_SYSTEM, 0.2, 96),

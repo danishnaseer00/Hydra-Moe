@@ -4,8 +4,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from hydra.core.data import ASSIST, enc, encode_convs
-from hydra.core.model import Config, Hydra
+from core.data import ASSIST, enc, encode_convs
+from core.model import Config, Hydra
 
 
 @torch.no_grad()

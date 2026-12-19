@@ -8,9 +8,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from hydra.core.data import DEFAULT_SYSTEM, END, EOT, chat_prompt, enc
-from hydra.core.model import Config, Hydra
-from hydra.tasks.basics import FAMILIES, check_answer, check_refusal, eval_set, make_task, refusal_prompts
+from core.data import DEFAULT_SYSTEM, END, EOT, chat_prompt, enc
+from core.model import Config, Hydra
+from tasks.basics import FAMILIES, check_answer, check_refusal, eval_set, make_task, refusal_prompts
 
 
 def prompt_ids(texts):
@@ -132,8 +132,8 @@ def run_probe(ckpt="/data/ckpt/hydra-sft.pt", n_prompts=16, G=8, n_max=320, temp
 
 
 def run_probe2(ckpt="/data/ckpt/hydra-sft.pt", n_prompts=12, G=8, n_max=192, temp=1.0, top_p=1.0):
-    from hydra.tasks.code import CODE_TASKS, extract_func, verify_code_batch
-    from hydra.tasks.basics import DIRECT, STRING, check_number, check_string
+    from tasks.code import CODE_TASKS, extract_func, verify_code_batch
+    from tasks.basics import DIRECT, STRING, check_number, check_string
 
     torch.manual_seed(0)
     model = Hydra(Config()).cuda().eval()

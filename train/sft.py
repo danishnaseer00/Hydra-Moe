@@ -7,8 +7,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from hydra.core.data import DEFAULT_SYSTEM, END, EOT, SYS, USER, chat_prompt, enc
-from hydra.core.model import Hydra
+from core.data import DEFAULT_SYSTEM, END, EOT, SYS, USER, chat_prompt, enc
+from core.model import Hydra
 
 
 def masked_loss(logits, y, chunk=8192):

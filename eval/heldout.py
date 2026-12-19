@@ -17,12 +17,12 @@ import time
 import numpy as np
 import torch
 
-from hydra.core.data import END, identity_convs
-from hydra.core.model import Config, Hydra
-from hydra.rl.rollout import comp_text, prompt_ids
-from hydra.tasks.basics import (CAP_TRAIN, DIRECT, HELPFUL_PROMPTS, check_capability, check_helpful, check_number,
-                                check_refusal, check_refusal_strict, refusal_prompts)
-from hydra.tasks.code import CODE_HELD_OUT, CODE_TASKS, extract_func, verify_code_batch
+from core.data import END, identity_convs
+from core.model import Config, Hydra
+from rl.rollout import comp_text, prompt_ids
+from tasks.basics import (CAP_TRAIN, DIRECT, HELPFUL_PROMPTS, check_capability, check_helpful, check_number,
+                          check_refusal, check_refusal_strict, refusal_prompts)
+from tasks.code import CODE_HELD_OUT, CODE_TASKS, extract_func, verify_code_batch
 
 CODE_SUFFIX = "\n\nPut the function in a ```python``` block."
 
